@@ -1,0 +1,742 @@
+openapi: 3.1.1
+info:
+  title: FakeAPI Store
+  version: 1.2.3
+  description: |-
+    This is a sample FakeAPI Store Server based on the OpenAPI 3.X specification. You can find out more about Swagger at https://swagger.io. In the third iteration of the pet store, we've switched to the design first approach. You can now help us improve the API whether it's by making changes to the definition itself or to the code. That way, with time, we can improve the API in general, and expose some of the new features in OAS3.
+    Some useful links:
+    - [The Fake Store repository](https://github.com/platzi/curso-apifirst)
+  termsOfService: http://www.platzi.com/terms
+  contact:
+    name: Andres Hernandez
+    url: http://cahm.com
+    email: contact@platzi.com
+  license:
+    name: MIT
+    url: http://opensource.org/licenses/MIT
+externalDocs:
+  description: Find out more...
+  url: http://github.com
+tags:
+  - name: Users
+    description: Operations related to users
+  - name: Auth
+    description: Operaciones relacionadas con la autenticación de usuarios
+  - name: Products
+    description: Operations related to products
+    externalDocs:
+      description: Find out more about OpenAI
+      url: http://openapi.com
+servers:
+  - url: http://localhost:3000/v1
+    description: Version 1 de la API de test con ExpressJS
+  - url: http://localhost:3000/v2
+    description: Version 2 de la API de test con ExpressJS
+components:
+  schemas:
+    HelloResponse:
+      type: object
+    Product:
+      type: object
+      required:
+        - name
+        - price
+        - category
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 40
+        description:
+          type: string
+          maxLength: 500
+        price:
+          type: number
+          minimum: 0
+        category:
+          type: string
+          enum: [electronics, books, clothes, food]
+        tags:
+          type: array
+          items:
+            type: string
+          minItems: 1
+        inStock:
+          type: boolean
+        specifications:
+          type: object
+          additionalProperties:
+            type: string
+        ratings:
+          type: array
+          items:
+            type: object
+            required:
+              - score
+              - comment
+            properties:
+              score:
+                type: integer
+                minimum: 1
+                maximum: 5
+              comment:
+                type: string
+                maxLength: 200
+      example:
+        name: "iPhone 15 Pro Max"
+        description: "Smartphone Apple con pantalla Super Retina XDR de 6.7 pulgadas, chip A17 Pro, y sistema de cámara Pro de 48MP"
+        price: 1299.99
+        category: "electronics"
+        tags: ["smartphone", "apple", "premium", "5g"]
+        inStock: true
+        specifications:
+          display: "6.7\" Super Retina XDR OLED"
+          chip: "A17 Pro"
+          storage: "256GB"
+          camera: "48MP + 12MP + 12MP"
+          battery: "4422mAh"
+          weight: "221g"
+        ratings:
+          - score: 5
+            comment: "Excelente rendimiento y cámara profesional. La mejor experiencia iPhone hasta ahora"
+          - score: 4
+            comment: "Muy caro pero vale la pena por la calidad de construcción"              
+    ProductResponse:
+      allOf:
+        - $ref: '#/components/schemas/Product'
+        - type: object
+          properties:
+            id:
+              type: integer
+      example:
+        id: 1
+        name: "iPhone 15 Pro Max"
+        description: "Smartphone Apple con pantalla Super Retina XDR de 6.7 pulgadas, chip A17 Pro, y sistema de cámara Pro de 48MP"
+        price: 1299.99
+        category: "electronics"
+        tags: ["smartphone", "apple", "premium", "5g"]
+        inStock: true
+        specifications:
+          display: "6.7\" Super Retina XDR OLED"
+          chip: "A17 Pro"
+          storage: "256GB"
+          camera: "48MP + 12MP + 12MP"
+          battery: "4422mAh"
+          weight: "221g"
+        ratings:
+          - score: 5
+            comment: "Excelente rendimiento y cámara profesional. La mejor experiencia iPhone hasta ahora"
+          - score: 4
+            comment: "Muy caro pero vale la pena por la calidad de construcción"
+    AuthRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+    AuthResponse:
+      type: object
+      required:
+        - accessToken
+        - tokenType
+        - expiresIn
+      properties:
+        accessToken:
+          type: string
+          description: Token JWT para acceder a la API
+        tokenType:
+          type: string
+          enum: [Bearer]
+          description: Tipo de token entregado
+        expiresIn:
+          type: integer
+          description: Tiempo en segundos hasta la expiración del token
+      example:
+        accessToken: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        tokenType: "Bearer"
+        expiresIn: 3600
+  securitySchemes:
+    JWT:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT token for authentication
+security:
+  - JWT: []
+paths:
+  /auth/login:
+    post:
+      tags:
+        - Auth
+      summary: Autenticar usuario y obtener un token JWT
+      description: Permite a un usuario autenticarse utilizando sus credenciales para recibir un token JWT.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthRequest'
+            example:
+              email: "user@example.com"
+              password: "P4ssw0rd!"
+      responses:
+        '200':
+          description: Autenticación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+              example:
+                accessToken: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                tokenType: "Bearer"
+                expiresIn: 3600
+        '400':
+          description: Solicitud inválida
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  errors:
+                    type: array
+                    items:
+                      type: object
+              example:
+                message: "Validation error"
+                errors:
+                  - path: "/email"
+                    message: "must be a valid email address"
+        '401':
+          description: Credenciales inválidas
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+              example:
+                message: "Credenciales inválidas"
+  /hello:
+    get:
+      summary: Hello world
+      responses:
+        '200':
+          description: A successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HelloResponse'
+  /:
+    get:
+      summary: Hello cahm
+      responses:
+        '200':
+          description: A successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HelloResponse'
+  /users:
+    post:
+      tags:
+        - Users
+      summary: Crea un nuevo usuario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - age
+                - email
+              properties:
+                name:
+                  type: string
+                  minLength: 2
+                age:
+                  type: integer
+                  minimum: 18
+                email:
+                  type: string 
+                  format: email
+      responses:
+        '201':
+          description: Usuario Creado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string  
+  /user/{id}:
+    get:
+      tags:
+        - Users
+      summary: Obtener un usuario por ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Usuario Encontrado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  name:
+                    type: string
+        '404':
+          description: Usuario NO Encontrado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+    post:
+      tags:
+        - Users
+      summary: Actualizar un usuario por ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - age
+                - email
+              properties:
+                name:
+                  type: string
+                  minLength: 2
+                age:
+                  type: integer
+                  minimum: 18
+                email:
+                  type: string 
+                  format: email
+      responses:
+        '200':
+          description: Usuario actualizado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  name:
+                    type: string
+                  age:
+                    type: integer
+                  email:
+                    type: string
+        '404':
+          description: Usuario NO actualizado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+  /productos:
+    get:
+      tags:
+        - Products
+      summary: Listar productos
+      responses:
+        '200':
+          description: Lista de productos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProductResponse'
+              examples:
+                electronics:
+                  summary: Producto de electrónicos
+                  value:
+                    - id: 1
+                      name: "MacBook Pro 16 pulgadas"
+                      description: "Laptop profesional Apple con chip M3 Pro, 18GB RAM unificada y SSD de 512GB"
+                      price: 2499.99
+                      category: "electronics"
+                      tags: ["laptop", "apple", "professional"]
+                      inStock: true
+                      specifications:
+                        chip: "M3 Pro"
+                        ram: "18GB"
+                        storage: "512GB SSD"
+                        display: "16.2\" Liquid Retina XDR"
+                        ports: "3x Thunderbolt 4, HDMI, MagSafe 3"
+                      ratings:
+                        - score: 5
+                          comment: "La mejor laptop que he tenido. Rendimiento excepcional"
+                        - score: 5
+                          comment: "Pantalla impresionante y batería que dura todo el día"
+                books:
+                  summary: Producto de libros
+                  value:
+                    - id: 2
+                      name: "El Principito"
+                      description: "Clásico de la literatura francesa de Antoine de Saint-Exupéry"
+                      price: 12.99
+                      category: "books"
+                      tags: ["clásico", "infantil", "literatura"]
+                      inStock: true
+                      specifications:
+                        autor: "Antoine de Saint-Exupéry"
+                        páginas: "96"
+                        idioma: "Español"
+                        editorial: "Editorial Salamandra"
+                      ratings:
+                        - score: 5
+                          comment: "Un libro hermoso que todos deberían leer al menos una vez"
+                        - score: 4
+                          comment: "Profundo y conmovedor, perfecto para cualquier edad"
+                clothes:
+                  summary: Producto de ropa
+                  value:
+                    - id: 3
+                      name: "Chaqueta Deportiva Nike"
+                      description: "Chaqueta deportiva transpirable con tecnología Dri-FIT"
+                      price: 89.99
+                      category: "clothes"
+                      tags: ["deporte", "nike", "transpirable"]
+                      inStock: true
+                      specifications:
+                        material: "100% Poliéster Dri-FIT"
+                        tallas: "S, M, L, XL, XXL"
+                        colores: "Negro, Gris, Azul"
+                        temporada: "Todo el año"
+                      ratings:
+                        - score: 4
+                          comment: "Muy cómoda y perfecta para hacer ejercicio"
+                        - score: 5
+                          comment: "Excelente calidad, transpira muy bien"
+                food:
+                  summary: Producto de comida
+                  value:
+                    - id: 4
+                      name: "Aceite de Oliva Extra Virgen"
+                      description: "Aceite de oliva premium primera presión en frío"
+                      price: 24.99
+                      category: "food"
+                      tags: ["orgánico", "saludable", "premium"]
+                      inStock: true
+                      specifications:
+                        origen: "Andalucía, España"
+                        variedad: "Picual"
+                        envase: "500ml"
+                        año: "2024"
+                      ratings:
+                        - score: 5
+                          comment: "Sabor increíble, el mejor aceite de oliva que he probado"
+                        - score: 5
+                          comment: "Calidad premium, perfecto para ensaladas"
+        '400':
+          description: Solicitud inválida
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  errors:
+                    type: array
+                    items:
+                      type: object
+              example:
+                message: "Validation error"
+                errors:
+                  - path: "/price"
+                    message: "must be >= 0"
+    post:
+      tags:
+        - Products
+      summary: Crear un producto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Product'
+            example:
+              name: "Samsung Galaxy S24 Ultra"
+              description: "Smartphone flagship de Samsung con pantalla AMOLED de 6.8 pulgadas y cámara de 200MP"
+              price: 1199.99
+              category: "electronics"
+              tags: ["smartphone", "samsung", "flagship", "android"]
+              inStock: true
+              specifications:
+                display: "6.8\" Dynamic AMOLED 2X"
+                chip: "Snapdragon 8 Gen 3"
+                ram: "12GB"
+                storage: "256GB"
+                camera: "200MP + 50MP + 10MP + 10MP"
+                battery: "5000mAh"
+              ratings: []
+      responses:
+        '201':
+          description: Producto creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductResponse'
+              example:
+                id: 5
+                name: "Samsung Galaxy S24 Ultra"
+                description: "Smartphone flagship de Samsung con pantalla AMOLED de 6.8 pulgadas y cámara de 200MP"
+                price: 1199.99
+                category: "electronics"
+                tags: ["smartphone", "samsung", "flagship", "android"]
+                inStock: true
+                specifications:
+                  display: "6.8\" Dynamic AMOLED 2X"
+                  chip: "Snapdragon 8 Gen 3"
+                  ram: "12GB"
+                  storage: "256GB"
+                  camera: "200MP + 50MP + 10MP + 10MP"
+                  battery: "5000mAh"
+                ratings: []
+        '400':
+          description: Solicitud inválida
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  errors:
+                    type: array
+                    items:
+                      type: object
+              example:
+                message: "Validation failed"
+                errors:
+                  - path: "/name"
+                    message: "must NOT have fewer than 2 characters"
+                  - path: "/category"
+                    message: "must be equal to one of the allowed values"
+  /productos/{id}:
+    get:
+      tags:
+        - Products
+      summary: Obtener un producto por ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          example: 3
+      responses:
+        '200':
+          description: Producto encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductResponse'
+              example:
+                id: 3
+                name: "Chaqueta Deportiva Nike"
+                description: "Chaqueta deportiva transpirable con tecnología Dri-FIT"
+                price: 89.99
+                category: "clothes"
+                tags: ["deporte", "nike", "transpirable"]
+                inStock: true
+                specifications:
+                  material: "100% Poliéster Dri-FIT"
+                  tallas: "S, M, L, XL, XXL"
+                  colores: "Negro, Gris, Azul"
+                  temporada: "Todo el año"
+                ratings:
+                  - score: 4
+                    comment: "Muy cómoda y perfecta para hacer ejercicio"
+                  - score: 5
+                    comment: "Excelente calidad, transpira muy bien"
+        '400':
+          description: Solicitud inválida
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  errors:
+                    type: array
+                    items:
+                      type: object
+              example:
+                message: "Invalid ID format"
+                errors:
+                  - path: "/id"
+                    message: "must be integer"
+        '404':
+          description: Producto no encontrado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+              example:
+                message: "Producto no encontrado"
+    put:
+      tags:
+        - Products
+      summary: Actualizar un producto por ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          example: 2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Product'
+            example:
+              name: "El Principito - Edición Especial"
+              description: "Clásico de la literatura francesa de Antoine de Saint-Exupéry, edición con ilustraciones originales"
+              price: 16.99
+              category: "books"
+              tags: ["clásico", "infantil", "literatura", "ilustrado"]
+              inStock: true
+              specifications:
+                autor: "Antoine de Saint-Exupéry"
+                páginas: "96"
+                idioma: "Español"
+                editorial: "Editorial Salamandra"
+                edición: "2024 - Especial"
+      responses:
+        '200':
+          description: Producto actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductResponse'
+              example:
+                id: 2
+                name: "El Principito - Edición Especial"
+                description: "Clásico de la literatura francesa de Antoine de Saint-Exupéry, edición con ilustraciones originales"
+                price: 16.99
+                category: "books"
+                tags: ["clásico", "infantil", "literatura", "ilustrado"]
+                inStock: true
+                specifications:
+                  autor: "Antoine de Saint-Exupéry"
+                  páginas: "96"
+                  idioma: "Español"
+                  editorial: "Editorial Salamandra"
+                  edición: "2024 - Especial"
+                ratings: []
+        '400':
+          description: Solicitud inválida
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  errors:
+                    type: array
+                    items:
+                      type: object
+              example:
+                message: "Invalid product data"
+                errors:
+                  - path: "/price"
+                    message: "must be >= 0"
+        '404':
+          description: Producto no encontrado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+              example:
+                message: "Producto no encontrado"
+    delete:
+      tags:
+        - Products
+      summary: Eliminar un producto por ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          example: 4
+      responses:
+        '204':
+          description: Producto eliminado
+        '400':
+          description: Solicitud inválida
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  errors:
+                    type: array
+                    items:
+                      type: object
+              example:
+                message: "Invalid ID format"
+                errors:
+                  - path: "/id"
+                    message: "must be integer"
+        '404':
+          description: Producto no encontrado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+              example:
+                message: "Producto no encontrado"

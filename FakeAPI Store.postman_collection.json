@@ -1,0 +1,1803 @@
+{
+	"info": {
+		"_postman_id": "98b5558e-3dc0-4f84-8975-b1ddf7c102ce",
+		"name": "FakeAPI Store",
+		"description": "This is a sample FakeAPI Store Server based on the OpenAPI 3.X specification. You can find out more about Swagger at https://swagger.io. In the third iteration of the pet store, we've switched to the design first approach. You can now help us improve the API whether it's by making changes to the definition itself or to the code. That way, with time, we can improve the API in general, and expose some of the new features in OAS3.\nSome useful links:\n- [The Fake Store repository](https://github.com/platzi/curso-apifirst)\n\nContact Support:\n Name: Andres Hernandez\n Email: contact@platzi.com",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "17879724",
+		"_collection_link": "https://cahm88.postman.co/workspace/ee5fb2da-84da-4d5f-a822-a6bdb458c037/collection/17879724-98b5558e-3dc0-4f84-8975-b1ddf7c102ce?action=share&source=collection_link&creator=17879724"
+	},
+	"item": [
+		{
+			"name": "hello",
+			"item": [
+				{
+					"name": "Hello world",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/hello",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"hello"
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "A successful response",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/hello",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"hello"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "/",
+			"item": [
+				{
+					"name": "Hello cahm",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								""
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "A successful response",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										""
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "users",
+			"item": [
+				{
+					"name": "Crea un nuevo usuario",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// Crea un nuevo usuario - Post-response tests",
+									"// Assert 201 Created",
+									"pm.test(\"Status code is 201 Created\", function () {",
+									"    pm.expect(pm.response.code, \"Expected 201 status code\").to.eql(201);",
+									"});",
+									"// Assert Location header or returned id",
+									"pm.test(\"Location header or id is present\", function () {",
+									"    const location = pm.response.headers.get('Location');",
+									"    let jsonData;",
+									"    try { jsonData = pm.response.json(); } catch (e) { jsonData = {}; }",
+									"    pm.expect(location || jsonData.id, \"Either Location header or id should be present\").to.be.ok;",
+									"});",
+									"// Validate user schema",
+									"if (pm.response.code === 201) {",
+									"    let jsonData;",
+									"    try { jsonData = pm.response.json(); } catch (e) { jsonData = {}; }",
+									"    if (jsonData && jsonData.id) {",
+									"        if (typeof Ajv === 'undefined') {",
+									"            pm.sendRequest('https://cdnjs.cloudflare.com/ajax/libs/ajv/8.12.0/ajv7.min.js', function (err, res) { if (!err) { eval(res.text()); } });",
+									"        }",
+									"        const userSchema = {",
+									"            type: \"object\",",
+									"            required: [\"id\", \"username\", \"email\", \"createdAt\"],",
+									"            properties: {",
+									"                id: { type: \"number\" },",
+									"                username: { type: \"string\" },",
+									"                email: { type: \"string\", format: \"email\" },",
+									"                createdAt: { type: \"string\" }",
+									"            }",
+									"        };",
+									"        const ajv = new Ajv({ allErrors: true, strict: false });",
+									"        const validate = ajv.compile(userSchema);",
+									"        const valid = validate(jsonData);",
+									"        pm.test(\"Created user matches schema\", function () {",
+									"            pm.expect(valid, `User schema validation errors: ${JSON.stringify(validate.errors)}`).to.be.true;",
+									"        });",
+									"    }",
+									"}",
+									""
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"string\",\n  \"age\": 7655,\n  \"email\": \"a32@uN.acz\"\n}",
+							"options": {
+								"raw": {
+									"headerFamily": "json",
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users"
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "Usuario Creado",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"string\",\n  \"age\": 7655,\n  \"email\": \"a32@uN.acz\"\n}",
+									"options": {
+										"raw": {
+											"headerFamily": "json",
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/users",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"users"
+									]
+								}
+							},
+							"status": "Created",
+							"code": 201,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"id\": \"string\"\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "user",
+			"item": [
+				{
+					"name": "{id}",
+					"item": [
+						{
+							"name": "Obtener un usuario por ID",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Obtener un usuario por ID - Post-response tests",
+											"// Assert 200 OK",
+											"pm.test(\"Status code is 200 OK\", function () {",
+											"    pm.expect(pm.response.code, \"Expected 200 status code\").to.eql(200);",
+											"});",
+											"// Validate user schema",
+											"let jsonData;",
+											"try { jsonData = pm.response.json(); } catch (e) { jsonData = {}; }",
+											"if (jsonData && jsonData.id) {",
+											"    if (typeof Ajv === 'undefined') {",
+											"        pm.sendRequest('https://cdnjs.cloudflare.com/ajax/libs/ajv/8.12.0/ajv7.min.js', function (err, res) { if (!err) { eval(res.text()); } });",
+											"    }",
+											"    const userSchema = {",
+											"        type: \"object\",",
+											"        required: [\"id\", \"username\", \"email\", \"createdAt\"],",
+											"        properties: {",
+											"            id: { type: \"number\" },",
+											"            username: { type: \"string\" },",
+											"            email: { type: \"string\", format: \"email\" },",
+											"            createdAt: { type: \"string\" }",
+											"        }",
+											"    };",
+											"    const ajv = new Ajv({ allErrors: true, strict: false });",
+											"    const validate = ajv.compile(userSchema);",
+											"    const valid = validate(jsonData);",
+											"    pm.test(\"User matches schema\", function () {",
+											"        pm.expect(valid, `User schema validation errors: ${JSON.stringify(validate.errors)}`).to.be.true;",
+											"    });",
+											"}",
+											""
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/user/:id",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"user",
+										":id"
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": "7543"
+										}
+									]
+								}
+							},
+							"response": [
+								{
+									"name": "Usuario Encontrado",
+									"originalRequest": {
+										"method": "GET",
+										"header": [
+											{
+												"key": "Accept",
+												"value": "application/json"
+											}
+										],
+										"url": {
+											"raw": "{{baseUrl}}/user/:id",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"user",
+												":id"
+											],
+											"variable": [
+												{
+													"key": "id"
+												}
+											]
+										}
+									},
+									"status": "OK",
+									"code": 200,
+									"_postman_previewlanguage": "json",
+									"header": [
+										{
+											"key": "Content-Type",
+											"value": "application/json"
+										}
+									],
+									"cookie": [],
+									"body": "{\n  \"id\": 1145,\n  \"name\": \"string\"\n}"
+								},
+								{
+									"name": "Usuario NO Encontrado",
+									"originalRequest": {
+										"method": "GET",
+										"header": [
+											{
+												"key": "Accept",
+												"value": "application/json"
+											}
+										],
+										"url": {
+											"raw": "{{baseUrl}}/user/:id",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"user",
+												":id"
+											],
+											"variable": [
+												{
+													"key": "id"
+												}
+											]
+										}
+									},
+									"status": "Not Found",
+									"code": 404,
+									"_postman_previewlanguage": "json",
+									"header": [
+										{
+											"key": "Content-Type",
+											"value": "application/json"
+										}
+									],
+									"cookie": [],
+									"body": "{\n  \"message\": \"string\"\n}"
+								}
+							]
+						},
+						{
+							"name": "Actualizar un usuario por ID",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Actualizar un usuario por ID - Post-response tests",
+											"// Assert 200 OK",
+											"pm.test(\"Status code is 200 OK\", function () {",
+											"    pm.expect(pm.response.code, \"Expected 200 status code\").to.eql(200);",
+											"});",
+											"// Validate user schema",
+											"let jsonData;",
+											"try { jsonData = pm.response.json(); } catch (e) { jsonData = {}; }",
+											"if (jsonData && jsonData.id) {",
+											"    if (typeof Ajv === 'undefined') {",
+											"        pm.sendRequest('https://cdnjs.cloudflare.com/ajax/libs/ajv/8.12.0/ajv7.min.js', function (err, res) { if (!err) { eval(res.text()); } });",
+											"    }",
+											"    const userSchema = {",
+											"        type: \"object\",",
+											"        required: [\"id\", \"username\", \"email\", \"createdAt\"],",
+											"        properties: {",
+											"            id: { type: \"number\" },",
+											"            username: { type: \"string\" },",
+											"            email: { type: \"string\", format: \"email\" },",
+											"            createdAt: { type: \"string\" }",
+											"        }",
+											"    };",
+											"    const ajv = new Ajv({ allErrors: true, strict: false });",
+											"    const validate = ajv.compile(userSchema);",
+											"    const valid = validate(jsonData);",
+											"    pm.test(\"Updated user matches schema\", function () {",
+											"        pm.expect(valid, `User schema validation errors: ${JSON.stringify(validate.errors)}`).to.be.true;",
+											"    });",
+											"}",
+											""
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"string\",\n  \"age\": 7655,\n  \"email\": \"a32@uN.acz\"\n}",
+									"options": {
+										"raw": {
+											"headerFamily": "json",
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/user/:id",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"user",
+										":id"
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": "7543"
+										}
+									]
+								}
+							},
+							"response": [
+								{
+									"name": "Usuario actualizado",
+									"originalRequest": {
+										"method": "POST",
+										"header": [
+											{
+												"key": "Content-Type",
+												"value": "application/json"
+											},
+											{
+												"key": "Accept",
+												"value": "application/json"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\n  \"name\": \"string\",\n  \"age\": 7655,\n  \"email\": \"a32@uN.acz\"\n}",
+											"options": {
+												"raw": {
+													"headerFamily": "json",
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{baseUrl}}/user/:id",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"user",
+												":id"
+											],
+											"variable": [
+												{
+													"key": "id"
+												}
+											]
+										}
+									},
+									"status": "OK",
+									"code": 200,
+									"_postman_previewlanguage": "json",
+									"header": [
+										{
+											"key": "Content-Type",
+											"value": "application/json"
+										}
+									],
+									"cookie": [],
+									"body": "{\n  \"id\": 7072,\n  \"name\": \"string\",\n  \"age\": 9522,\n  \"email\": \"string\"\n}"
+								},
+								{
+									"name": "Usuario NO actualizado",
+									"originalRequest": {
+										"method": "POST",
+										"header": [
+											{
+												"key": "Content-Type",
+												"value": "application/json"
+											},
+											{
+												"key": "Accept",
+												"value": "application/json"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\n  \"name\": \"string\",\n  \"age\": 7655,\n  \"email\": \"a32@uN.acz\"\n}",
+											"options": {
+												"raw": {
+													"headerFamily": "json",
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{baseUrl}}/user/:id",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"user",
+												":id"
+											],
+											"variable": [
+												{
+													"key": "id"
+												}
+											]
+										}
+									},
+									"status": "Not Found",
+									"code": 404,
+									"_postman_previewlanguage": "json",
+									"header": [
+										{
+											"key": "Content-Type",
+											"value": "application/json"
+										}
+									],
+									"cookie": [],
+									"body": "{\n  \"message\": \"string\"\n}"
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "productos",
+			"item": [
+				{
+					"name": "{id}",
+					"item": [
+						{
+							"name": "Obtener un producto por ID",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Obtener un producto por ID - Post-response tests",
+											"// Assert 200 OK",
+											"pm.test(\"Status code is 200 OK\", function () {",
+											"    pm.expect(pm.response.code, \"Expected 200 status code\").to.eql(200);",
+											"});",
+											"// Validate product schema",
+											"let jsonData;",
+											"try { jsonData = pm.response.json(); } catch (e) { jsonData = {}; }",
+											"if (jsonData && jsonData.id) {",
+											"    if (typeof Ajv === 'undefined') {",
+											"        pm.sendRequest('https://cdnjs.cloudflare.com/ajax/libs/ajv/8.12.0/ajv7.min.js', function (err, res) { if (!err) { eval(res.text()); } });",
+											"    }",
+											"    const productSchema = {",
+											"        type: \"object\",",
+											"        required: [\"id\", \"name\", \"description\", \"price\", \"category\", \"tags\", \"inStock\", \"specifications\", \"ratings\"],",
+											"        properties: {",
+											"            id: { type: \"number\" },",
+											"            name: { type: \"string\" },",
+											"            description: { type: \"string\" },",
+											"            price: { type: \"number\", minimum: 0 },",
+											"            category: { type: \"string\" },",
+											"            tags: { type: \"array\", items: { type: \"string\" } },",
+											"            inStock: { type: \"boolean\" },",
+											"            specifications: { type: \"object\" },",
+											"            ratings: {",
+											"                type: \"array\",",
+											"                items: {",
+											"                    type: \"object\",",
+											"                    required: [\"score\", \"comment\"],",
+											"                    properties: {",
+											"                        score: { type: \"number\", minimum: 0, maximum: 5 },",
+											"                        comment: { type: \"string\" }",
+											"                    }",
+											"                }",
+											"            }",
+											"        }",
+											"    };",
+											"    const ajv = new Ajv({ allErrors: true, strict: false });",
+											"    const validate = ajv.compile(productSchema);",
+											"    const valid = validate(jsonData);",
+											"    pm.test(\"Product matches schema\", function () {",
+											"        pm.expect(valid, `Product schema validation errors: ${JSON.stringify(validate.errors)}`).to.be.true;",
+											"    });",
+											"}",
+											"// Price and ratings business logic",
+											"if (jsonData && jsonData.price !== undefined) {",
+											"    pm.test(\"Product price is non-negative\", function () {",
+											"        pm.expect(jsonData.price, \"Product price should be >= 0\").to.be.at.least(0);",
+											"    });",
+											"}",
+											"if (jsonData && Array.isArray(jsonData.ratings)) {",
+											"    jsonData.ratings.forEach((r, ridx) => {",
+											"        pm.test(`Product rating [${ridx}] score is 0-5\", function () {",
+											"            pm.expect(r.score, `Product rating [${ridx}] score should be 0-5`).to.be.within(0, 5);",
+											"        });",
+											"    });",
+											"}",
+											""
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/productos/:id",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"productos",
+										":id"
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": "3"
+										}
+									]
+								}
+							},
+							"response": [
+								{
+									"name": "Producto encontrado",
+									"originalRequest": {
+										"method": "GET",
+										"header": [
+											{
+												"key": "Accept",
+												"value": "application/json"
+											}
+										],
+										"url": {
+											"raw": "{{baseUrl}}/productos/:id",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"productos",
+												":id"
+											],
+											"variable": [
+												{
+													"key": "id"
+												}
+											]
+										}
+									},
+									"status": "OK",
+									"code": 200,
+									"_postman_previewlanguage": "json",
+									"header": [
+										{
+											"key": "Content-Type",
+											"value": "application/json"
+										}
+									],
+									"cookie": [],
+									"body": "{\n  \"id\": 3,\n  \"name\": \"Chaqueta Deportiva Nike\",\n  \"description\": \"Chaqueta deportiva transpirable con tecnología Dri-FIT\",\n  \"price\": 89.99,\n  \"category\": \"clothes\",\n  \"tags\": [\n    \"deporte\",\n    \"nike\",\n    \"transpirable\"\n  ],\n  \"inStock\": true,\n  \"specifications\": {\n    \"material\": \"100% Poliéster Dri-FIT\",\n    \"tallas\": \"S, M, L, XL, XXL\",\n    \"colores\": \"Negro, Gris, Azul\",\n    \"temporada\": \"Todo el año\"\n  },\n  \"ratings\": [\n    {\n      \"score\": 4,\n      \"comment\": \"Muy cómoda y perfecta para hacer ejercicio\"\n    },\n    {\n      \"score\": 5,\n      \"comment\": \"Excelente calidad, transpira muy bien\"\n    }\n  ]\n}"
+								},
+								{
+									"name": "Solicitud inválida",
+									"originalRequest": {
+										"method": "GET",
+										"header": [
+											{
+												"key": "Accept",
+												"value": "application/json"
+											}
+										],
+										"url": {
+											"raw": "{{baseUrl}}/productos/:id",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"productos",
+												":id"
+											],
+											"variable": [
+												{
+													"key": "id"
+												}
+											]
+										}
+									},
+									"status": "Bad Request",
+									"code": 400,
+									"_postman_previewlanguage": "json",
+									"header": [
+										{
+											"key": "Content-Type",
+											"value": "application/json"
+										}
+									],
+									"cookie": [],
+									"body": "{\n  \"message\": \"Invalid ID format\",\n  \"errors\": [\n    {\n      \"path\": \"/id\",\n      \"message\": \"must be integer\"\n    }\n  ]\n}"
+								},
+								{
+									"name": "Producto no encontrado",
+									"originalRequest": {
+										"method": "GET",
+										"header": [
+											{
+												"key": "Accept",
+												"value": "application/json"
+											}
+										],
+										"url": {
+											"raw": "{{baseUrl}}/productos/:id",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"productos",
+												":id"
+											],
+											"variable": [
+												{
+													"key": "id"
+												}
+											]
+										}
+									},
+									"status": "Not Found",
+									"code": 404,
+									"_postman_previewlanguage": "json",
+									"header": [
+										{
+											"key": "Content-Type",
+											"value": "application/json"
+										}
+									],
+									"cookie": [],
+									"body": "{\n  \"message\": \"Producto no encontrado\"\n}"
+								}
+							]
+						},
+						{
+							"name": "Actualizar un producto por ID",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Actualizar un producto por ID - Post-response tests",
+											"// Assert 200 OK",
+											"pm.test(\"Status code is 200 OK\", function () {",
+											"    pm.expect(pm.response.code, \"Expected 200 status code\").to.eql(200);",
+											"});",
+											"// Validate product schema",
+											"let jsonData;",
+											"try { jsonData = pm.response.json(); } catch (e) { jsonData = {}; }",
+											"if (jsonData && jsonData.id) {",
+											"    if (typeof Ajv === 'undefined') {",
+											"        pm.sendRequest('https://cdnjs.cloudflare.com/ajax/libs/ajv/8.12.0/ajv7.min.js', function (err, res) { if (!err) { eval(res.text()); } });",
+											"    }",
+											"    const productSchema = {",
+											"        type: \"object\",",
+											"        required: [\"id\", \"name\", \"description\", \"price\", \"category\", \"tags\", \"inStock\", \"specifications\", \"ratings\"],",
+											"        properties: {",
+											"            id: { type: \"number\" },",
+											"            name: { type: \"string\" },",
+											"            description: { type: \"string\" },",
+											"            price: { type: \"number\", minimum: 0 },",
+											"            category: { type: \"string\" },",
+											"            tags: { type: \"array\", items: { type: \"string\" } },",
+											"            inStock: { type: \"boolean\" },",
+											"            specifications: { type: \"object\" },",
+											"            ratings: {",
+											"                type: \"array\",",
+											"                items: {",
+											"                    type: \"object\",",
+											"                    required: [\"score\", \"comment\"],",
+											"                    properties: {",
+											"                        score: { type: \"number\", minimum: 0, maximum: 5 },",
+											"                        comment: { type: \"string\" }",
+											"                    }",
+											"                }",
+											"            }",
+											"        }",
+											"    };",
+											"    const ajv = new Ajv({ allErrors: true, strict: false });",
+											"    const validate = ajv.compile(productSchema);",
+											"    const valid = validate(jsonData);",
+											"    pm.test(\"Updated product matches schema\", function () {",
+											"        pm.expect(valid, `Product schema validation errors: ${JSON.stringify(validate.errors)}`).to.be.true;",
+											"    });",
+											"}",
+											"// Price and ratings business logic",
+											"if (jsonData && jsonData.price !== undefined) {",
+											"    pm.test(\"Product price is non-negative\", function () {",
+											"        pm.expect(jsonData.price, \"Product price should be >= 0\").to.be.at.least(0);",
+											"    });",
+											"}",
+											"if (jsonData && Array.isArray(jsonData.ratings)) {",
+											"    jsonData.ratings.forEach((r, ridx) => {",
+											"        pm.test(`Product rating [${ridx}] score is 0-5\", function () {",
+											"            pm.expect(r.score, `Product rating [${ridx}] score should be 0-5`).to.be.within(0, 5);",
+											"        });",
+											"    });",
+											"}",
+											""
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"El Principito - Edición Especial\",\n  \"description\": \"Clásico de la literatura francesa de Antoine de Saint-Exupéry, edición con ilustraciones originales\",\n  \"price\": 16.99,\n  \"category\": \"books\",\n  \"tags\": [\n    \"clásico\",\n    \"infantil\",\n    \"literatura\",\n    \"ilustrado\"\n  ],\n  \"inStock\": true,\n  \"specifications\": {\n    \"autor\": \"Antoine de Saint-Exupéry\",\n    \"páginas\": \"96\",\n    \"idioma\": \"Español\",\n    \"editorial\": \"Editorial Salamandra\",\n    \"edición\": \"2024 - Especial\"\n  }\n}",
+									"options": {
+										"raw": {
+											"headerFamily": "json",
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/productos/:id",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"productos",
+										":id"
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": "2"
+										}
+									]
+								}
+							},
+							"response": [
+								{
+									"name": "Producto actualizado",
+									"originalRequest": {
+										"method": "PUT",
+										"header": [
+											{
+												"key": "Content-Type",
+												"value": "application/json"
+											},
+											{
+												"key": "Accept",
+												"value": "application/json"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\n  \"name\": \"El Principito - Edición Especial\",\n  \"description\": \"Clásico de la literatura francesa de Antoine de Saint-Exupéry, edición con ilustraciones originales\",\n  \"price\": 16.99,\n  \"category\": \"books\",\n  \"tags\": [\n    \"clásico\",\n    \"infantil\",\n    \"literatura\",\n    \"ilustrado\"\n  ],\n  \"inStock\": true,\n  \"specifications\": {\n    \"autor\": \"Antoine de Saint-Exupéry\",\n    \"páginas\": \"96\",\n    \"idioma\": \"Español\",\n    \"editorial\": \"Editorial Salamandra\",\n    \"edición\": \"2024 - Especial\"\n  }\n}",
+											"options": {
+												"raw": {
+													"headerFamily": "json",
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{baseUrl}}/productos/:id",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"productos",
+												":id"
+											],
+											"variable": [
+												{
+													"key": "id"
+												}
+											]
+										}
+									},
+									"status": "OK",
+									"code": 200,
+									"_postman_previewlanguage": "json",
+									"header": [
+										{
+											"key": "Content-Type",
+											"value": "application/json"
+										}
+									],
+									"cookie": [],
+									"body": "{\n  \"id\": 2,\n  \"name\": \"El Principito - Edición Especial\",\n  \"description\": \"Clásico de la literatura francesa de Antoine de Saint-Exupéry, edición con ilustraciones originales\",\n  \"price\": 16.99,\n  \"category\": \"books\",\n  \"tags\": [\n    \"clásico\",\n    \"infantil\",\n    \"literatura\",\n    \"ilustrado\"\n  ],\n  \"inStock\": true,\n  \"specifications\": {\n    \"autor\": \"Antoine de Saint-Exupéry\",\n    \"páginas\": \"96\",\n    \"idioma\": \"Español\",\n    \"editorial\": \"Editorial Salamandra\",\n    \"edición\": \"2024 - Especial\"\n  },\n  \"ratings\": []\n}"
+								},
+								{
+									"name": "Solicitud inválida",
+									"originalRequest": {
+										"method": "PUT",
+										"header": [
+											{
+												"key": "Content-Type",
+												"value": "application/json"
+											},
+											{
+												"key": "Accept",
+												"value": "application/json"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\n  \"name\": \"El Principito - Edición Especial\",\n  \"description\": \"Clásico de la literatura francesa de Antoine de Saint-Exupéry, edición con ilustraciones originales\",\n  \"price\": 16.99,\n  \"category\": \"books\",\n  \"tags\": [\n    \"clásico\",\n    \"infantil\",\n    \"literatura\",\n    \"ilustrado\"\n  ],\n  \"inStock\": true,\n  \"specifications\": {\n    \"autor\": \"Antoine de Saint-Exupéry\",\n    \"páginas\": \"96\",\n    \"idioma\": \"Español\",\n    \"editorial\": \"Editorial Salamandra\",\n    \"edición\": \"2024 - Especial\"\n  }\n}",
+											"options": {
+												"raw": {
+													"headerFamily": "json",
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{baseUrl}}/productos/:id",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"productos",
+												":id"
+											],
+											"variable": [
+												{
+													"key": "id"
+												}
+											]
+										}
+									},
+									"status": "Bad Request",
+									"code": 400,
+									"_postman_previewlanguage": "json",
+									"header": [
+										{
+											"key": "Content-Type",
+											"value": "application/json"
+										}
+									],
+									"cookie": [],
+									"body": "{\n  \"message\": \"Invalid product data\",\n  \"errors\": [\n    {\n      \"path\": \"/price\",\n      \"message\": \"must be >= 0\"\n    }\n  ]\n}"
+								},
+								{
+									"name": "Producto no encontrado",
+									"originalRequest": {
+										"method": "PUT",
+										"header": [
+											{
+												"key": "Content-Type",
+												"value": "application/json"
+											},
+											{
+												"key": "Accept",
+												"value": "application/json"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\n  \"name\": \"El Principito - Edición Especial\",\n  \"description\": \"Clásico de la literatura francesa de Antoine de Saint-Exupéry, edición con ilustraciones originales\",\n  \"price\": 16.99,\n  \"category\": \"books\",\n  \"tags\": [\n    \"clásico\",\n    \"infantil\",\n    \"literatura\",\n    \"ilustrado\"\n  ],\n  \"inStock\": true,\n  \"specifications\": {\n    \"autor\": \"Antoine de Saint-Exupéry\",\n    \"páginas\": \"96\",\n    \"idioma\": \"Español\",\n    \"editorial\": \"Editorial Salamandra\",\n    \"edición\": \"2024 - Especial\"\n  }\n}",
+											"options": {
+												"raw": {
+													"headerFamily": "json",
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{baseUrl}}/productos/:id",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"productos",
+												":id"
+											],
+											"variable": [
+												{
+													"key": "id"
+												}
+											]
+										}
+									},
+									"status": "Not Found",
+									"code": 404,
+									"_postman_previewlanguage": "json",
+									"header": [
+										{
+											"key": "Content-Type",
+											"value": "application/json"
+										}
+									],
+									"cookie": [],
+									"body": "{\n  \"message\": \"Producto no encontrado\"\n}"
+								}
+							]
+						},
+						{
+							"name": "Eliminar un producto por ID",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Eliminar un producto por ID - Post-response tests",
+											"// Assert 204 No Content or 200 OK",
+											"pm.test(\"Status code is 204 or 200\", function () {",
+											"    pm.expect([200,204].includes(pm.response.code), \"Expected 204 or 200 status code\").to.be.true;",
+											"});",
+											"// Optionally, check that subsequent GET returns 404 (manual step or chained request)",
+											"// You may use pm.sendRequest to check, if desired",
+											""
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "DELETE",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/productos/:id",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"productos",
+										":id"
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": "4"
+										}
+									]
+								}
+							},
+							"response": [
+								{
+									"name": "Producto eliminado",
+									"originalRequest": {
+										"method": "DELETE",
+										"header": [],
+										"url": {
+											"raw": "{{baseUrl}}/productos/:id",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"productos",
+												":id"
+											],
+											"variable": [
+												{
+													"key": "id"
+												}
+											]
+										}
+									},
+									"status": "No Content",
+									"code": 204,
+									"_postman_previewlanguage": "text",
+									"header": [],
+									"cookie": [],
+									"body": ""
+								},
+								{
+									"name": "Solicitud inválida",
+									"originalRequest": {
+										"method": "DELETE",
+										"header": [
+											{
+												"key": "Accept",
+												"value": "application/json"
+											}
+										],
+										"url": {
+											"raw": "{{baseUrl}}/productos/:id",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"productos",
+												":id"
+											],
+											"variable": [
+												{
+													"key": "id"
+												}
+											]
+										}
+									},
+									"status": "Bad Request",
+									"code": 400,
+									"_postman_previewlanguage": "json",
+									"header": [
+										{
+											"key": "Content-Type",
+											"value": "application/json"
+										}
+									],
+									"cookie": [],
+									"body": "{\n  \"message\": \"Invalid ID format\",\n  \"errors\": [\n    {\n      \"path\": \"/id\",\n      \"message\": \"must be integer\"\n    }\n  ]\n}"
+								},
+								{
+									"name": "Producto no encontrado",
+									"originalRequest": {
+										"method": "DELETE",
+										"header": [
+											{
+												"key": "Accept",
+												"value": "application/json"
+											}
+										],
+										"url": {
+											"raw": "{{baseUrl}}/productos/:id",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"productos",
+												":id"
+											],
+											"variable": [
+												{
+													"key": "id"
+												}
+											]
+										}
+									},
+									"status": "Not Found",
+									"code": 404,
+									"_postman_previewlanguage": "json",
+									"header": [
+										{
+											"key": "Content-Type",
+											"value": "application/json"
+										}
+									],
+									"cookie": [],
+									"body": "{\n  \"message\": \"Producto no encontrado\"\n}"
+								}
+							]
+						}
+					]
+				},
+				{
+					"name": "Listar productos",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/productos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"productos"
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "Producto de electrónicos",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/productos",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"productos"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "[\n  {\n    \"id\": 1,\n    \"name\": \"MacBook Pro 16 pulgadas\",\n    \"description\": \"Laptop profesional Apple con chip M3 Pro, 18GB RAM unificada y SSD de 512GB\",\n    \"price\": 2499.99,\n    \"category\": \"electronics\",\n    \"tags\": [\n      \"laptop\",\n      \"apple\",\n      \"professional\"\n    ],\n    \"inStock\": true,\n    \"specifications\": {\n      \"chip\": \"M3 Pro\",\n      \"ram\": \"18GB\",\n      \"storage\": \"512GB SSD\",\n      \"display\": \"16.2\\\" Liquid Retina XDR\",\n      \"ports\": \"3x Thunderbolt 4, HDMI, MagSafe 3\"\n    },\n    \"ratings\": [\n      {\n        \"score\": 5,\n        \"comment\": \"La mejor laptop que he tenido. Rendimiento excepcional\"\n      },\n      {\n        \"score\": 5,\n        \"comment\": \"Pantalla impresionante y batería que dura todo el día\"\n      }\n    ]\n  }\n]"
+						},
+						{
+							"name": "Producto de libros",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/productos",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"productos"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "[\n  {\n    \"id\": 2,\n    \"name\": \"El Principito\",\n    \"description\": \"Clásico de la literatura francesa de Antoine de Saint-Exupéry\",\n    \"price\": 12.99,\n    \"category\": \"books\",\n    \"tags\": [\n      \"clásico\",\n      \"infantil\",\n      \"literatura\"\n    ],\n    \"inStock\": true,\n    \"specifications\": {\n      \"autor\": \"Antoine de Saint-Exupéry\",\n      \"páginas\": \"96\",\n      \"idioma\": \"Español\",\n      \"editorial\": \"Editorial Salamandra\"\n    },\n    \"ratings\": [\n      {\n        \"score\": 5,\n        \"comment\": \"Un libro hermoso que todos deberían leer al menos una vez\"\n      },\n      {\n        \"score\": 4,\n        \"comment\": \"Profundo y conmovedor, perfecto para cualquier edad\"\n      }\n    ]\n  }\n]"
+						},
+						{
+							"name": "Producto de ropa",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/productos",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"productos"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "[\n  {\n    \"id\": 3,\n    \"name\": \"Chaqueta Deportiva Nike\",\n    \"description\": \"Chaqueta deportiva transpirable con tecnología Dri-FIT\",\n    \"price\": 89.99,\n    \"category\": \"clothes\",\n    \"tags\": [\n      \"deporte\",\n      \"nike\",\n      \"transpirable\"\n    ],\n    \"inStock\": true,\n    \"specifications\": {\n      \"material\": \"100% Poliéster Dri-FIT\",\n      \"tallas\": \"S, M, L, XL, XXL\",\n      \"colores\": \"Negro, Gris, Azul\",\n      \"temporada\": \"Todo el año\"\n    },\n    \"ratings\": [\n      {\n        \"score\": 4,\n        \"comment\": \"Muy cómoda y perfecta para hacer ejercicio\"\n      },\n      {\n        \"score\": 5,\n        \"comment\": \"Excelente calidad, transpira muy bien\"\n      }\n    ]\n  }\n]"
+						},
+						{
+							"name": "Producto de comida",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/productos",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"productos"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "[\n  {\n    \"id\": 4,\n    \"name\": \"Aceite de Oliva Extra Virgen\",\n    \"description\": \"Aceite de oliva premium primera presión en frío\",\n    \"price\": 24.99,\n    \"category\": \"food\",\n    \"tags\": [\n      \"orgánico\",\n      \"saludable\",\n      \"premium\"\n    ],\n    \"inStock\": true,\n    \"specifications\": {\n      \"origen\": \"Andalucía, España\",\n      \"variedad\": \"Picual\",\n      \"envase\": \"500ml\",\n      \"año\": \"2024\"\n    },\n    \"ratings\": [\n      {\n        \"score\": 5,\n        \"comment\": \"Sabor increíble, el mejor aceite de oliva que he probado\"\n      },\n      {\n        \"score\": 5,\n        \"comment\": \"Calidad premium, perfecto para ensaladas\"\n      }\n    ]\n  }\n]"
+						},
+						{
+							"name": "Solicitud inválida",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/productos",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"productos"
+									]
+								}
+							},
+							"status": "Bad Request",
+							"code": 400,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"message\": \"Validation error\",\n  \"errors\": [\n    {\n      \"path\": \"/price\",\n      \"message\": \"must be >= 0\"\n    }\n  ]\n}"
+						}
+					]
+				},
+				{
+					"name": "Crear un producto",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// Crear un producto - Post-response tests",
+									"// Assert 201 Created",
+									"pm.test(\"Status code is 201 Created\", function () {",
+									"    pm.expect(pm.response.code, \"Expected 201 status code\").to.eql(201);",
+									"});",
+									"// Assert Location header or returned id",
+									"pm.test(\"Location header or id is present\", function () {",
+									"    const location = pm.response.headers.get('Location');",
+									"    let jsonData;",
+									"    try { jsonData = pm.response.json(); } catch (e) { jsonData = {}; }",
+									"    pm.expect(location || jsonData.id, \"Either Location header or id should be present\").to.be.ok;",
+									"});",
+									"// Validate product schema",
+									"if (pm.response.code === 201) {",
+									"    let jsonData;",
+									"    try { jsonData = pm.response.json(); } catch (e) { jsonData = {}; }",
+									"    if (jsonData && jsonData.id) {",
+									"        if (typeof Ajv === 'undefined') {",
+									"            pm.sendRequest('https://cdnjs.cloudflare.com/ajax/libs/ajv/8.12.0/ajv7.min.js', function (err, res) { if (!err) { eval(res.text()); } });",
+									"        }",
+									"        const productSchema = {",
+									"            type: \"object\",",
+									"            required: [\"id\", \"name\", \"description\", \"price\", \"category\", \"tags\", \"inStock\", \"specifications\", \"ratings\"],",
+									"            properties: {",
+									"                id: { type: \"number\" },",
+									"                name: { type: \"string\" },",
+									"                description: { type: \"string\" },",
+									"                price: { type: \"number\", minimum: 0 },",
+									"                category: { type: \"string\" },",
+									"                tags: { type: \"array\", items: { type: \"string\" } },",
+									"                inStock: { type: \"boolean\" },",
+									"                specifications: { type: \"object\" },",
+									"                ratings: {",
+									"                    type: \"array\",",
+									"                    items: {",
+									"                        type: \"object\",",
+									"                        required: [\"score\", \"comment\"],",
+									"                  properties: {",
+									"                            score: { type: \"number\", minimum: 0, maximum: 5 },",
+									"                            comment: { type: \"string\" }",
+									"                        }",
+									"                    }",
+									"                }",
+									"            }",
+									"        };",
+									"        const ajv = new Ajv({ allErrors: true, strict: false });",
+									"        const validate = ajv.compile(productSchema);",
+									"        const valid = validate(jsonData);",
+									"        pm.test(\"Created product matches schema\", function () {",
+									"            pm.expect(valid, `Product schema validation errors: ${JSON.stringify(validate.errors)}`).to.be.true;",
+									"        });",
+									"    }",
+									"}",
+									""
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Samsung Galaxy S24 Ultra\",\n  \"description\": \"Smartphone flagship de Samsung con pantalla AMOLED de 6.8 pulgadas y cámara de 200MP\",\n  \"price\": 1199.99,\n  \"category\": \"electronics\",\n  \"tags\": [\n    \"smartphone\",\n    \"samsung\",\n    \"flagship\",\n    \"android\"\n  ],\n  \"inStock\": true,\n  \"specifications\": {\n    \"display\": \"6.8\\\" Dynamic AMOLED 2X\",\n    \"chip\": \"Snapdragon 8 Gen 3\",\n    \"ram\": \"12GB\",\n    \"storage\": \"256GB\",\n    \"camera\": \"200MP + 50MP + 10MP + 10MP\",\n    \"battery\": \"5000mAh\"\n  },\n  \"ratings\": []\n}",
+							"options": {
+								"raw": {
+									"headerFamily": "json",
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/productos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"productos"
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "Producto creado",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Samsung Galaxy S24 Ultra\",\n  \"description\": \"Smartphone flagship de Samsung con pantalla AMOLED de 6.8 pulgadas y cámara de 200MP\",\n  \"price\": 1199.99,\n  \"category\": \"electronics\",\n  \"tags\": [\n    \"smartphone\",\n    \"samsung\",\n    \"flagship\",\n    \"android\"\n  ],\n  \"inStock\": true,\n  \"specifications\": {\n    \"display\": \"6.8\\\" Dynamic AMOLED 2X\",\n    \"chip\": \"Snapdragon 8 Gen 3\",\n    \"ram\": \"12GB\",\n    \"storage\": \"256GB\",\n    \"camera\": \"200MP + 50MP + 10MP + 10MP\",\n    \"battery\": \"5000mAh\"\n  },\n  \"ratings\": []\n}",
+									"options": {
+										"raw": {
+											"headerFamily": "json",
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/productos",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"productos"
+									]
+								}
+							},
+							"status": "Created",
+							"code": 201,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"id\": 5,\n  \"name\": \"Samsung Galaxy S24 Ultra\",\n  \"description\": \"Smartphone flagship de Samsung con pantalla AMOLED de 6.8 pulgadas y cámara de 200MP\",\n  \"price\": 1199.99,\n  \"category\": \"electronics\",\n  \"tags\": [\n    \"smartphone\",\n    \"samsung\",\n    \"flagship\",\n    \"android\"\n  ],\n  \"inStock\": true,\n  \"specifications\": {\n    \"display\": \"6.8\\\" Dynamic AMOLED 2X\",\n    \"chip\": \"Snapdragon 8 Gen 3\",\n    \"ram\": \"12GB\",\n    \"storage\": \"256GB\",\n    \"camera\": \"200MP + 50MP + 10MP + 10MP\",\n    \"battery\": \"5000mAh\"\n  },\n  \"ratings\": []\n}"
+						},
+						{
+							"name": "Solicitud inválida",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Samsung Galaxy S24 Ultra\",\n  \"description\": \"Smartphone flagship de Samsung con pantalla AMOLED de 6.8 pulgadas y cámara de 200MP\",\n  \"price\": 1199.99,\n  \"category\": \"electronics\",\n  \"tags\": [\n    \"smartphone\",\n    \"samsung\",\n    \"flagship\",\n    \"android\"\n  ],\n  \"inStock\": true,\n  \"specifications\": {\n    \"display\": \"6.8\\\" Dynamic AMOLED 2X\",\n    \"chip\": \"Snapdragon 8 Gen 3\",\n    \"ram\": \"12GB\",\n    \"storage\": \"256GB\",\n    \"camera\": \"200MP + 50MP + 10MP + 10MP\",\n    \"battery\": \"5000mAh\"\n  },\n  \"ratings\": []\n}",
+									"options": {
+										"raw": {
+											"headerFamily": "json",
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/productos",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"productos"
+									]
+								}
+							},
+							"status": "Bad Request",
+							"code": 400,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"message\": \"Validation failed\",\n  \"errors\": [\n    {\n      \"path\": \"/name\",\n      \"message\": \"must NOT have fewer than 2 characters\"\n    },\n    {\n      \"path\": \"/category\",\n      \"message\": \"must be equal to one of the allowed values\"\n    }\n  ]\n}"
+						}
+					]
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// --- Collection-level Post-Response Script for FakeAPI Store ---",
+					"// General status code check",
+					"pm.test(\"Status code is 2xx\", function () {",
+					"    pm.expect(pm.response.code, \"Expected 2xx status code\").to.be.within(200, 299);",
+					"});",
+					"",
+					"// Check Content-Type header",
+					"pm.test(\"Content-Type is application/json\", function () {",
+					"    pm.response.to.have.header(\"Content-Type\");",
+					"    pm.expect(pm.response.headers.get(\"Content-Type\"), \"Content-Type should include application/json\").to.include(\"application/json\");",
+					"});",
+					"",
+					"// Parse response safely",
+					"let jsonData;",
+					"try {",
+					"    jsonData = pm.response.json();",
+					"} catch (e) {",
+					"    jsonData = null;",
+					"}",
+					"pm.test(\"Response is valid JSON\", function () {",
+					"    pm.expect(jsonData, \"Response body should be valid JSON\").to.not.be.undefined;",
+					"    pm.expect(jsonData, \"Response body should not be null\").to.not.be.null;",
+					"});",
+					"",
+					"// JSON Schemas",
+					"const productSchema = {",
+					"    type: \"object\",",
+					"    required: [\"id\", \"name\", \"description\", \"price\", \"category\", \"tags\", \"inStock\", \"specifications\", \"ratings\"],",
+					"    properties: {",
+					"        id: { type: \"number\" },",
+					"        name: { type: \"string\" },",
+					"        description: { type: \"string\" },",
+					"        price: { type: \"number\", minimum: 0 },",
+					"        category: { type: \"string\" },",
+					"        tags: { type: \"array\", items: { type: \"string\" } },",
+					"        inStock: { type: \"boolean\" },",
+					"        specifications: { type: \"object\" },",
+					"        ratings: {",
+					"            type: \"array\",",
+					"            items: {",
+					"                type: \"object\",",
+					"                required: [\"score\", \"comment\"],",
+					"                properties: {",
+					"                    score: { type: \"number\", minimum: 0, maximum: 5 },",
+					"                    comment: { type: \"string\" }",
+					"                }",
+					"            }",
+					"        }",
+					"    }",
+					"};",
+					"const userSchema = {",
+					"    type: \"object\",",
+					"    required: [\"id\", \"username\", \"email\", \"createdAt\"],",
+					"    properties: {",
+					"        id: { type: \"number\" },",
+					"        username: { type: \"string\" },",
+					"        email: { type: \"string\", format: \"email\" },",
+					"        createdAt: { type: \"string\" }",
+					"    }",
+					"};",
+					"",
+					"// Helper: Validate JSON Schema",
+					"function validateSchema(data, schema, entityName) {",
+					"    const ajv = new Ajv({ allErrors: true, strict: false });",
+					"    const validate = ajv.compile(schema);",
+					"    const valid = validate(data);",
+					"    pm.test(`${entityName} matches schema`, function () {",
+					"        pm.expect(valid, `${entityName} schema validation errors: ${JSON.stringify(validate.errors)}`).to.be.true;",
+					"    });",
+					"}",
+					"",
+					"// Helper: Check unique IDs in array",
+					"function checkUniqueIds(array, entityName) {",
+					"    const ids = array.map(e => e.id);",
+					"    const uniqueIds = new Set(ids);",
+					"    pm.test(`${entityName} IDs are unique`, function () {",
+					"        pm.expect(uniqueIds.size, `Duplicate IDs found in ${entityName} array`).to.eql(ids.length);",
+					"    });",
+					"}",
+					"",
+					"// If response is an array of products",
+					"if (Array.isArray(jsonData) && jsonData.length && jsonData[0].hasOwnProperty('price')) {",
+					"    pm.test(\"Response is an array of products\", function () {",
+					"        pm.expect(Array.isArray(jsonData), \"Expected array of products\").to.be.true;",
+					"        pm.expect(jsonData.length, \"Product array should not be empty\").to.be.above(0);",
+					"    });",
+					"    jsonData.forEach(function(product, idx) {",
+					"        validateSchema(product, productSchema, `Product [${idx}]`);",
+					"        pm.test(`Product [${idx}] price is non-negative`, function () {",
+					"            pm.expect(product.price, `Product [${idx}] price should be >= 0`).to.be.at.least(0);",
+					"        });",
+					"        pm.test(`Product [${idx}] ratings are 0-5`, function () {",
+					"            product.ratings.forEach((r, ridx) => {",
+					"                pm.expect(r.score, `Product [${idx}] rating [${ridx}] score should be 0-5`).to.be.within(0, 5);",
+					"            });",
+					"        });",
+					"    });",
+					"    checkUniqueIds(jsonData, \"Product\");",
+					"    // Pagination fields",
+					"    [\"page\", \"limit\", \"total\"].forEach(field => {",
+					"        if (jsonData.hasOwnProperty(field)) {",
+					"            pm.test(`Pagination field '${field}' is present and valid`, function () {",
+					"                pm.expect(typeof jsonData[field], `Pagination field '${field}' should be a number`).to.eql(\"number\");",
+					"            });",
+					"        }",
+					"    });",
+					"}",
+					"// If response is a single product",
+					"else if (jsonData && jsonData.hasOwnProperty('price')) {",
+					"    validateSchema(jsonData, productSchema, \"Product\");",
+					"    pm.test(\"Product price is non-negative\", function () {",
+					"        pm.expect(jsonData.price, \"Product price should be >= 0\").to.be.at.least(0);",
+					"    });",
+					"    pm.test(\"Product ratings are 0-5\", function () {",
+					"        jsonData.ratings.forEach((r, ridx) => {",
+					"            pm.expect(r.score, `Product rating [${ridx}] score should be 0-5`).to.be.within(0, 5);",
+					"        });",
+					"    });",
+					"}",
+					"// If response is an array of users",
+					"else if (Array.isArray(jsonData) && jsonData.length && jsonData[0].hasOwnProperty('username')) {",
+					"    pm.test(\"Response is an array of users\", function () {",
+					"        pm.expect(Array.isArray(jsonData), \"Expected array of users\").to.be.true;",
+					"        pm.expect(jsonData.length, \"User array should not be empty\").to.be.above(0);",
+					"    });",
+					"    jsonData.forEach(function(user, idx) {",
+					"        validateSchema(user, userSchema, `User [${idx}]`);",
+					"    });",
+					"    checkUniqueIds(jsonData, \"User\");",
+					"}",
+					"// If response is a single user",
+					"else if (jsonData && jsonData.hasOwnProperty('username')) {",
+					"    validateSchema(jsonData, userSchema, \"User\");",
+					"}",
+					"// If response is paginated object",
+					"else if (jsonData && jsonData.hasOwnProperty('results') && Array.isArray(jsonData.results)) {",
+					"    pm.test(\"Paginated response contains results array\", function () {",
+					"        pm.expect(Array.isArray(jsonData.results), \"Expected 'results'  array\").to.be.true;",
+					"        pm.expect(jsonData.results.length, \"Results array should not be empty\").to.be.above(0);",
+					"    });",
+					"    [\"page\", \"limit\", \"total\"].forEach(field => {",
+					"        pm.test(`Pagination field '${field}' is present and valid`, function () {",
+					"            pm.expect(typeof jsonData[field], `Pagination field '${field}' should be a number`).to.eql(\"number\");",
+					"        });",
+					"    });",
+					"}",
+					"// --- End Collection-level Script ---",
+					"// Note: Requires Ajv for JSON Schema validation",
+					"if (typeof Ajv === 'undefined') {",
+					"    pm.sendRequest('https://cdnjs.cloudflare.com/ajax/libs/ajv/8.12.0/ajv7.min.js', function (err, res) {",
+					"        if (!err) {",
+					"            eval(res.text());",
+					"        }",
+					"    });",
+					"}",
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:3000/v1"
+		}
+	]
+}
